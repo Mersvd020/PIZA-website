@@ -17,7 +17,7 @@ const BestLocation =async() => {
 
     const api = await Api();
     const locations = await handleAsyncAction(api.landing.locations());
-    const locationss = locations?.data.data;
+    const locationss = locations?.data.data || [];
 
     const mockLocation:{id:number,redirect:string,title:string,image:StaticImageData,count:number}[] = [
     {

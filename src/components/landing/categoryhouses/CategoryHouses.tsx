@@ -51,7 +51,7 @@ const CategoryHouses =async() => {
 
     const api = await Api();
     const category = await handleAsyncAction(api.landing.category());
-    const categories = category?.data.data
+    const categories = category?.data.data || [];
 
      const categoryImageData = Object.fromEntries(
       mockCategory.map((loc:any) => [loc.id, loc])

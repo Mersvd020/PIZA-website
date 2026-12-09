@@ -2,7 +2,7 @@ import { match } from "assert";
 import { NextRequest, NextResponse } from "next/server";
 import {getToken} from "@/util/service/api/token"
 
-export async function middleware(req:NextRequest) {
+export async function proxy(req:NextRequest) {
     const token = await getToken();
     
     if(!token && req.nextUrl.pathname.startsWith("/reserving")){
@@ -39,5 +39,6 @@ export async function middleware(req:NextRequest) {
 }
 
 export const config = {
+    runtime: 'nodejs',
     matcher : ["/forgetPassword/","/register/","/reserving/"]
 }
