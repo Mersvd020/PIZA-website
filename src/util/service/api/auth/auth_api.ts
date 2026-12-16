@@ -14,7 +14,7 @@ export const AuthAPI = (client: ApiClient) => ({
   verifyEmail: (data: { tempUserId:number ;verificationCode: string }) =>
     client.post("/api/auth/verify-email", data),
 
-  complete_registration : (data:{userId:number ;phoneNumber:string; password:string})=>
+  complete_registration : (data:{userId:number ;phoneNumber:string; password:string; passwordRepeat?: string})=>
     client.post ("/api/auth/complete-registration",data),
 
 
@@ -30,7 +30,7 @@ export const AuthAPI = (client: ApiClient) => ({
   forgetPasswordVerify : (data: {email: string;code:string})=>
     client.post("/api/auth/forgot-password/verify",data),
 
-  resetPassword: (data: { email:string ;password: string }) =>
+  resetPassword: (data: { email:string ;password: string; passwordRepeat?: string }) =>
     client.post("/api/auth/forgot-password/reset", data),
 
 

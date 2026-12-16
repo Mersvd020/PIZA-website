@@ -34,6 +34,7 @@ export default function ResHouse_List ({houseData}:HouseDataProps) {
               categories={prop.categories}
               bathrooms={prop.bathrooms}
               parking={prop.parking}
+              rooms={prop.rooms}
               room={prop.room}
               yard_type={prop.yard_type}
               num_comments={prop.num_comments}

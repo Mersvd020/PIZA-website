@@ -37,7 +37,7 @@ const mockCategory:{image:StaticImageData,id:number,redirect:string}[] = [
         {
             id:5,
         image:boom,
-        redirect:"/RentAndMortgage?transactionType=rent"
+        redirect:"/RentAndMortgage?transactionType=rental"
     },
         {
             id:6,
@@ -51,7 +51,7 @@ const CategoryHouses =async() => {
 
     const api = await Api();
     const category = await handleAsyncAction(api.landing.category());
-    const categories = category?.data.data || [];
+    const categories = category.data?.data || [];
 
      const categoryImageData = Object.fromEntries(
       mockCategory.map((loc:any) => [loc.id, loc])

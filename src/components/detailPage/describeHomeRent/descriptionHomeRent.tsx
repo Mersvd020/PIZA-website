@@ -9,6 +9,7 @@ import { getToken } from '@/util/service/api/token';
 import NeshanMap from '../map/neshanMap';
 import {Api} from "@/util/service/api"
 import { handleAsyncAction } from '@/util/service/api/handleAsync';
+import { firstImage } from '@/util/helper/imageUrl';
 
 
 export default async function DescribeHome ({houseDetail}:houseDetailProps){
@@ -41,14 +42,19 @@ export default async function DescribeHome ({houseDetail}:houseDetailProps){
 
   // console.log("houseDetail",houseDetail);
 
-  const sellerInfo = await handleAsyncAction(api.auth.theUserInfo(houseDetail?.id));
-  const sellerInfos = sellerInfo?.data?.data;
+  const sellerUserId = houseDetail?.sellerId ?? houseDetail?.id;
+  const sellerInfo = await handleAsyncAction(api.auth.theUserInfo(sellerUserId as number));
+  // GET /api/users/:id returns the user object at the top level (no wrapper).
+  const sellerInfos = sellerInfo?.data;
   console.log("sellerInfo",sellerInfos);
 
    const houseDetailLcation = [
        {id:1,oldPrice:houseDetail.discounted_price,name:houseDetail?.title
-        ,price:houseDetail?.price,lat:Number(theHouse_Location?.location.lat),lng:Number(theHouse_Location?.location.lng),address:houseDetail?.address,
-        image:"https://hesamghasemi.com/wp-content/uploads/2025/01/%D9%86%D9%85%D8%A7-%D9%88%DB%8C%D9%84%D8%A7-%D8%B3%D8%A7%D8%AF%D9%872_.jpg"},
+        ,price:houseDetail?.price,
+        lat:Number(houseDetail?.lat ?? theHouse_Location?.lat),
+        lng:Number(houseDetail?.lng ?? theHouse_Location?.lng),
+        address:houseDetail?.address,
+        image:firstImage(houseDetail?.photos)},
 
    ]
    

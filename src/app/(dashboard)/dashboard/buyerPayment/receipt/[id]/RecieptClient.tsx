@@ -10,7 +10,7 @@ const statusConfig: Record<string, { label: string; dot: string; bg: string; tex
   refunded:  { label: 'مسترد شده', dot: 'bg-red-400',    bg: 'bg-red-50',    text: 'text-red-600',    border: 'border-red-200'   },
 }
 
-function formatAmount(amount: string) {
+function formatAmount(amount: string | number) {
   return Number(amount).toLocaleString('fa-IR') + ' تومان'
 }
 

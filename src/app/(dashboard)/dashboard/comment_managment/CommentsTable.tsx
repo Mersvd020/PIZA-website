@@ -3,6 +3,7 @@
 import { useState, useCallback, useTransition, useRef, useEffect } from "react";
 import { ApiClient } from "@/util/service/api/apiClient";
 import { handleAsyncAction } from "@/util/service/api/handleAsync";
+import { imageUrl } from "@/util/helper/imageUrl";
 import {
   SellerCommentsAPI,
   SellerComment,
@@ -39,7 +40,7 @@ function StarRating({ rating }: { rating: string }) {
 
 function Avatar({ user }: { user: SellerComment["user"] }) {
   if (user.profilePicture) {
-    return <img src={user.profilePicture} alt="" className="w-9 h-9 rounded-full object-cover" />;
+    return <img src={imageUrl(user.profilePicture)} alt="" className="w-9 h-9 rounded-full object-cover" />;
   }
   return (
     <div className="w-9 h-9 rounded-full bg-green-100 text-green-600 text-sm font-bold flex items-center justify-center shrink-0">

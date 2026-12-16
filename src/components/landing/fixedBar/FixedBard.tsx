@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import DatePicker from 'react-multi-date-picker';
+import DatePicker, { DateObject } from 'react-multi-date-picker';
+import type { HousesApiType } from '@/types/HouseCard/HouseApiType';
 import persian from 'react-date-object/calendars/persian';
 import persian_fa from 'react-date-object/locales/persian_fa';
 import 'react-multi-date-picker/styles/colors/purple.css';
@@ -35,6 +36,16 @@ const PropertySearchTabs: React.FC = () => {
     checkInDate: '',
     checkOutDate: ''
   });
+  const [results, setResults] = useState<HousesApiType[]>([]);
+
+  const toIsoDate = (value?: string) => {
+    if (!value) return undefined;
+    try {
+      return new DateObject({ date: value, format: 'YYYY/MM/DD', calendar: persian }).toDate().toISOString().slice(0, 10);
+    } catch {
+      return value.replace(/\//g, '-');
+    }
+  };
 
   const tabs: Tab[] = [
     { id: 'rent', label: 'رهن و اجاره' },
@@ -47,9 +58,9 @@ const PropertySearchTabs: React.FC = () => {
     const fetchLocations = async () => {
       try {
         setLoading(true);
-        const response = await fetch('/api/locations'); 
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/locations`);
         const data = await response.json();
-        setLocations(data);
+        setLocations(Array.isArray(data) ? data : (data?.data ?? []));
       } catch (error) {
         console.error('Error fetching locations:', error);
       } finally {
@@ -73,18 +84,24 @@ const PropertySearchTabs: React.FC = () => {
 
    
       if (activeTab === 'rent' || activeTab === 'buy') {
-        if (searchParams.checkInDate) {
-          params.append('checkInDate', searchParams.checkInDate);
-        }
-        if (searchParams.checkOutDate) {
-          params.append('checkOutDate', searchParams.checkOutDate);
-        }
+        const checkInDate = toIsoDate(searchParams.checkInDate);
+        const checkOutDate = toIsoDate(searchParams.checkOutDate);
+        if (checkInDate) params.append('checkInDate', checkInDate);
+        if (checkOutDate) params.append('checkOutDate', checkOutDate);
       }
 
-      const response = await fetch(`/api/properties/search?${params.toString()}`);
-      const results = await response.json();
-      
-      console.log('Search results:', results);
+      const tokenMatch = typeof document !== 'undefined'
+        ? document.cookie.match(/(?:^|;\s*)auth_token=([^;]*)/)
+        : null;
+      const headers: Record<string, string> = tokenMatch
+        ? { Authorization: `Bearer ${decodeURIComponent(tokenMatch[1])}` }
+        : {};
+
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/properties/search?${params.toString()}`, { headers });
+      const data = await response.json();
+      const houses: HousesApiType[] = Array.isArray(data?.houses) ? data.houses : [];
+      setResults(houses);
+      console.log('Search results:', data);
    
       
     } catch (error) {
@@ -223,6 +240,11 @@ const PropertySearchTabs: React.FC = () => {
           >
             {loading ? 'در حال جستجو...' : 'مشاهده نتیجه'}
           </button>
+          {results.length > 0 && (
+            <span className="text-sm text-gray-600 whitespace-nowrap">
+              {results.length.toLocaleString('fa-IR')} ملک یافت شد
+            </span>
+          )}
         </div>
       </div>
     </div>

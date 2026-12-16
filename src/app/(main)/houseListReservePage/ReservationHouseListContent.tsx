@@ -6,6 +6,7 @@ import FilterModal from "@/components/houseListReserve/filter/filterModal";
 import SearchModal from "@/components/common/searchBox/searchModal";
 import { Suspense } from "react";
 import Loading from "@/app/loading";
+import { firstImage } from "@/util/helper/imageUrl";
 
 type House = {
   id: number;
@@ -56,21 +57,27 @@ export default async function ReservationHouseListContent({ searchParams }: Prop
 
   const housess = houseData?.data?.houses || [];
   const totall: number = houseData?.data?.totalCount ?? 0;
-  const totalPages = Math.ceil(totall / 3);
+  const limit = 4;
+  const totalPages = Math.ceil(totall / limit);
   const houses = housess.filter((el: any) => el.transaction_type === "reservation");
 
   const houseLoc = houseLocation?.data?.data || [];
 
-  const mergedData: House[] = houses.map((hs: any, index: number) => ({
-    id: hs.id,
-    title: hs.title ?? "بدون عنوان",
-    address: hs.address ?? "نامشخص",
-    price: hs.price,
-    oldPrice: hs.discounted_price,
-    image: "https://hesamghasemi.com/wp-content/uploads/2025/01/%D9%86%D9%85%D8%A7-%D9%88%DB%8C%D9%84%D8%A7-%D8%B3%D8%A7%D8%AF%D9%872_.jpg",
-    lat: Number(houseLoc[index % houseLoc.length]?.lat),
-    lng: Number(houseLoc[index % houseLoc.length]?.lng),
-  }));
+  const mergedData: House[] = houses.map((hs: any, index: number) => {
+    const discountPrice = Number(hs.discounted_price ?? hs.price);
+    const basePrice = Number(hs.price);
+    const hasDiscount = discountPrice && discountPrice !== basePrice;
+    return {
+      id: hs.id,
+      title: hs.title ?? "بدون عنوان",
+      address: hs.address ?? "نامشخص",
+      price: hasDiscount ? discountPrice : basePrice,
+      oldPrice: hasDiscount ? basePrice : 0,
+      image: firstImage(hs.photos),
+      lat: Number(hs.lat ?? houseLoc[index % houseLoc.length]?.lat),
+      lng: Number(hs.lng ?? houseLoc[index % houseLoc.length]?.lng),
+    };
+  });
 
   
   const theHouseLoc = houseid

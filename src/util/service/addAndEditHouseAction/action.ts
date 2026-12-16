@@ -2,13 +2,8 @@
 
 import type { StepActionState, AccumulatedData } from "@/types/dashboard/houseManagmentType/type";
 
-
-async function addHouse(_body: AccumulatedData): Promise<void> {}
-async function editHouse(_id: string, _body: AccumulatedData): Promise<void> {}
-
 import  {Api} from "@/util/service/api"
 import { handleAsyncAction } from "../api/handleAsync";
-import { action_result } from "@/types/action_Result";
 
 function parsePrev(formData: FormData): AccumulatedData {
   const raw = formData.get("_prev");
@@ -81,6 +76,8 @@ export async function step2Action(
     data: {
       ...prev,
       address,
+      lat,
+      lng,
       location
     },
   };
@@ -120,14 +117,11 @@ export async function step3Action(
   };
 }
 
-
 export async function step4Action(
   _prevState:any,
   formData: FormData
 ): Promise<StepActionState> {
   const prev           = parsePrev(formData);
-  // const mainImageIndex = getNumber(formData, "mainImageIndex");
-  // const imageCount     = getNumber(formData, "imageCount");
   const photos = formData.getAll("photos") as File[];
   
   return {
@@ -136,11 +130,9 @@ export async function step4Action(
     data: {
       ...prev,
       photos
-      // mainImageIndex,
     },
   };
 }
-
 
 export async function submitAction(
   _prevState: any,
@@ -149,70 +141,56 @@ export async function submitAction(
   const mode    = getString(formData, "mode");      
   const houseId = getString(formData, "houseId");   
 
-  
-   let body: AccumulatedData
+  let body: AccumulatedData
   try {
     body = JSON.parse(getString(formData, "_data"))
   } catch {
     return {success:false,data:{}}
   }
 
-  const payload = new FormData()
+  // Photos are files. They cannot travel inside the JSON body.
+  // Send them separately to POST /api/houses/upload/photos/:id (multipart field "photos").
+  const photos = formData
+    .getAll("photos")
+    .filter((f): f is File => f instanceof File && f.size > 0);
 
-  // Step 1 
-  payload.append("title",            body.title ?? "")
-  payload.append("price",            body.price ?? "")
-  payload.append("capacity",         String(body.capacity ?? 0))
-  payload.append("transaction_type", body.transaction_type ?? "")
-  payload.append("caption",          body.caption ?? "")
-
-  // categories 
-  ;(body.categories ?? []).forEach((c) => payload.append("categories[]", c))
-
-  // Step 2 
-  payload.append("address", body.address ?? "")
-  payload.append("lat",     String(body.lat ?? ""))
-  payload.append("lng",     String(body.lng ?? ""))
-
-  // Step 3
-  payload.append("rooms",     String(body.rooms ?? 0))
-  payload.append("bathrooms", String(body.bathrooms ?? 0))
-  payload.append("parking",   String(body.parking ?? 0))
-  payload.append("yard_type", body.yard_type ?? "")
-  ;(body.tags ?? []).forEach((t) => payload.append("tags[]", t))
-
-  // step4
-  ;(body.photos ?? []).forEach((file) => {
-    if (file instanceof File) payload.append("photos", file)
-  })
-
-  ;(body.existingPhotos ?? []).forEach((url) => {
-    payload.append("existing_photos", url)
-  })
+  const { photos: _ignoredPhotos, ...houseBody } = body ?? {};
+  void _ignoredPhotos;
 
   const api = await Api();
 
   if(mode === "add"){
-     const responseA = await handleAsyncAction(api.HouseManageApi.AddHouse(body));
-     return responseA;
-     
-    //  if(responseA?.success) {
-    //     const photoResponse = await handleAsyncAction(api.HouseManageApi.uploadPhotoHouse(responseA?.data.id,body?.photos))
-    //  }
-      
-  }else{
-       const response = await handleAsyncAction(api.HouseManageApi.EditHouse(Number(houseId),body))
-        
-       return response;
+     const responseA = await handleAsyncAction(api.HouseManageApi.AddHouse(houseBody as AccumulatedData));
+     if (!responseA?.success) return responseA;
+
+     const createdId = responseA?.data?.id;
+     if (createdId && photos.length > 0) {
+       const uploadRes = await handleAsyncAction(
+         api.HouseManageApi.uploadPhotoHouse(Number(createdId), photos)
+       );
+       if (!uploadRes?.success) return uploadRes;
      }
+     return responseA;
+  }else{
+       const id = Number(houseId);
+       const response = await handleAsyncAction(api.HouseManageApi.EditHouse(id, houseBody as AccumulatedData));
+       if (!response?.success) return response;
+
+       if (photos.length > 0) {
+         const uploadRes = await handleAsyncAction(
+           api.HouseManageApi.uploadPhotoHouse(id, photos)
+         );
+         if (!uploadRes?.success) return uploadRes;
+       }
+       return response;
+  }
  
 }
 
 
-export  async function removeAction( _prevState: any,formData:FormData):Promise<any> {
+export  async function removeAction( _prevState: any,formData:FormData):Promise<any>{
 
   const id = getNumber(formData,"id");
-  // console.log(id);
 
   const api = await Api();
   const remove = await handleAsyncAction(api.HouseManageApi.removeHouse(id));
@@ -220,4 +198,12 @@ export  async function removeAction( _prevState: any,formData:FormData):Promise<
   return remove;
 
 
+}
+
+export async function statusAction(_prevState: any, formData: FormData): Promise<any> {
+  const id = getNumber(formData, "id");
+  const status = getString(formData, "status") === "inactive" ? "inactive" : "active";
+
+  const api = await Api();
+  return handleAsyncAction(api.HouseManageApi.updateHouseStatus(id, status));
 }

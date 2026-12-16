@@ -15,19 +15,14 @@ const query = {
     transactionType:"rental"
 }
 
-const api = await Api();
-
-const housesRes = await handleAsyncAction(api.houseListmortRent.mortgateRentHouse(query));
-
-  // console.log(JSON.stringify(housesRes, null, 2));
-
-  const houses = housesRes?.data?.houses || [];
 type Props = {
   house: HousesApiType
 }
 
-const HotSales = () => {
-  console.log(houses.length)
+const HotSales = async () => {
+  const api = await Api();
+  const housesRes = await handleAsyncAction(api.houseListmortRent.mortgateRentHouse(query));
+  const houses = housesRes.data?.houses || [];
   return (
     <div className="flex flex-col gap-10">
 

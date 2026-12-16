@@ -1,6 +1,6 @@
 import HouseReserveCard from "../common/Cards/houseReserveCard/houseReserveCard"
 import SubmitForm from "@/components/reservePage/submitForm";
-import type { houseCardProps } from '@/types/houseCardType/houseCard-Type';
+import type { houseCardProps } from '@/types/HouseCardType/houseCard-Type';
 import { getReserveDate } from "@/util/hooks/cookieStorage";
 
 
@@ -31,6 +31,7 @@ export  default async function submitUser_info ({
                      categories={houseDetail?.categories}
                      bathrooms={houseDetail?.bathrooms}
                      parking={houseDetail?.parking}
+                     rooms={houseDetail?.rooms}
                      room={houseDetail?.room}
                      yard_type={houseDetail?.yard_type}
                      num_comments={houseDetail?.num_comments}

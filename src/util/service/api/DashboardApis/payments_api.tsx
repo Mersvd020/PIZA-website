@@ -1,12 +1,14 @@
 import { ApiClient } from "../apiClient";
 
+export type PaymentStatusValue = "pending" | "completed" | "failed" | "refunded";
+
 export type Payment = {
   id: number;
   userId: number;
   bookingId: number | null;
-  amount: string;
+  amount: number | string;
   description: string;
-  status: "pending" | "verified" | "failed";
+  status: PaymentStatusValue;
   paymentUrl: string;
   transactionId: string | null;
   createdAt: string | null;
@@ -18,7 +20,7 @@ export type PaymentsResponse = {
   totalCount: number;
 };
 
-export type PaymentStatus = "pending" | "verified" | "failed" | "";
+export type PaymentStatus = PaymentStatusValue | "";
 export type PaymentSort = "createdAt" | "amount" | "";
 export type PaymentOrder = "ASC" | "DESC";
 

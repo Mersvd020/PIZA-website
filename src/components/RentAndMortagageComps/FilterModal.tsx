@@ -104,7 +104,7 @@ const FilterModal = ({ isOpen, setIsOpen }: FilterModalProps) => {
           <label className="block text-xs font-medium mb-1">نوع ملک</label>
           <select
             value={filters.propertyType}
-            onChange={(e) => setFilters({ ...filters, categories: e.target.value })}
+            onChange={(e) => setFilters({ ...filters, propertyType: e.target.value })}
             className="w-full border border-gray-300 rounded-md px-2 py-1.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="">همه</option>
@@ -124,9 +124,9 @@ const FilterModal = ({ isOpen, setIsOpen }: FilterModalProps) => {
             className="w-full border border-gray-300 rounded-md px-2 py-1.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="">همه</option>
-            <option value="rent">اجاره</option>
+            <option value="rental">اجاره</option>
             <option value="mortgage">رهن</option>
-            <option value="sale">فروش</option>
+            <option value="direct_purchase">فروش</option>
           </select>
         </div>
 

@@ -19,8 +19,8 @@ function formatDate(iso: string | undefined) {
   });
 }
 
-function formatAmount(price: string | undefined) {
-  if (!price) return "—";
+function formatAmount(price: string | number | undefined) {
+  if (price === undefined || price === null || price === "") return "—";
   return Number(price).toLocaleString("fa-IR") + " تومان";
 }
 
@@ -188,7 +188,7 @@ function DetailWindows({ booking, onClose }: { booking: Booking; onClose: () => 
         <div className="px-4 py-3 flex items-center justify-between">
           <div className="text-right">
             <span className="text-xs text-gray-400">قیمت خرید:</span>
-            <span className="text-sm font-bold text-gray-800 mr-1">{formatAmount(booking.house.price)}</span>
+            <span className="text-sm font-bold text-gray-800 mr-1">{formatAmount(booking.totalPrice ?? booking.house.price)}</span>
           </div>
           <div className="flex gap-2">
             <button onClick={() => setActiveWindow("reservations")} className="text-xs bg-green-400 hover:bg-green-500 text-white px-3 py-1.5 rounded-lg transition-colors">رزرو ها</button>
@@ -215,7 +215,7 @@ function DetailWindows({ booking, onClose }: { booking: Booking; onClose: () => 
                   <tr className="border-b border-gray-50">
                     <td className="py-2.5 px-4 text-gray-600">{formatDate(booking.createdAt)}</td>
                     <td className="py-2.5 px-4 text-gray-600">{toPersianDigits(booking.id)}</td>
-                    <td className="py-2.5 px-4 font-medium text-gray-700">{formatAmount(booking.house.price)}</td>
+                    <td className="py-2.5 px-4 font-medium text-gray-700">{formatAmount(booking.totalPrice ?? booking.house.price)}</td>
                     <td className="py-2.5 px-4"><button className="text-blue-400 hover:underline text-xs">مشاهده رسید</button></td>
                   </tr>
                 </tbody>
@@ -341,7 +341,7 @@ function ReservationCard({ booking, onDetail, onDelete, onConfirm, onCancel }: {
         </div>
         <div>
           <span className="text-gray-400 block mb-0.5">قیمت کل</span>
-          <span className="font-medium text-gray-800">{formatAmount(booking.house.price)}</span>
+          <span className="font-medium text-gray-800">{formatAmount(booking.totalPrice ?? booking.house.price)}</span>
         </div>
         <div>
           <span className="text-gray-400 block mb-0.5">وضعیت رزرو</span>

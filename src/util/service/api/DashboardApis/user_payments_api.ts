@@ -6,7 +6,7 @@ export interface UserPayment {
   id: number;
   userId: number;
   bookingId: number;
-  amount: string;
+  amount: number | string;
   description: string;
   status: PaymentStatus;
   paymentUrl: string;
@@ -31,11 +31,14 @@ export interface GetUserPaymentsParams {
 export function UserPaymentsAPI(client: ApiClient) {
   return {
     getPayments: (params: GetUserPaymentsParams = {}) => {
-      const { page = 1, limit = 10, status, sort = "createdAt", order = "ASC" } = params;
+      const { page = 1, limit = 10, status, sort = "createdAt", order = "DESC" } = params;
       const statusParam = status ? `&status=${status}` : "";
       return client.get<UserPaymentsResponse>(
         `/api/payments?page=${page}&limit=${limit}&sort=${sort}&order=${order}${statusParam}`
       );
     },
+
+    getPayment: (id: number) =>
+      client.get<UserPayment>(`/api/payments/${id}`),
   };
 }

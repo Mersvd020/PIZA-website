@@ -4,7 +4,15 @@ import { useState, useRef, useEffect, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import logout_handler from '@/util/service/authAction/logoutAction'
+import { ApiClient } from '@/util/service/api/apiClient'
+import { WalletAPI } from '@/util/service/api/DashboardApis/wallet_api'
 import warning from '@/assets/Images/Dashboard/warning.png'
+
+function getClientToken(): string | undefined {
+  if (typeof document === 'undefined') return undefined
+  const match = document.cookie.match(/(?:^|;\s*)auth_token=([^;]*)/)
+  return match ? decodeURIComponent(match[1]) : undefined
+}
 interface Props {
   name: string
   phone?: string
@@ -130,6 +138,20 @@ function BuyerMenu({ name, phone, onLogout }: {
 }) {
   const [showNotif, setShowNotif] = useState(false)
 
+  const handleTopUp = async () => {
+    const raw = window.prompt('مبلغ شارژ کیف پول (تومان)')
+    if (!raw) return
+    const amount = Number(raw)
+    if (!Number.isInteger(amount) || amount <= 0) return
+    try {
+      const client = new ApiClient(process.env.NEXT_PUBLIC_API_URL!, getClientToken())
+      const res = await WalletAPI(client).topUp(amount)
+      if (res?.paymentUrl) window.location.href = res.paymentUrl
+    } catch (e: any) {
+      alert(e?.message || 'خطا در شارژ کیف پول')
+    }
+  }
+
   return (
     <div className="absolute left-0 top-full mt-2 z-50 bg-white border border-gray-100 rounded-2xl shadow-xl w-72 overflow-hidden" dir="rtl">
 
@@ -141,7 +163,10 @@ function BuyerMenu({ name, phone, onLogout }: {
         </div>
       </div>
 
-      <button className="flex items-center justify-between w-full px-5 py-3.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors border-b border-gray-100">
+      <button
+        onClick={handleTopUp}
+        className="flex items-center justify-between w-full px-5 py-3.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors border-b border-gray-100"
+      >
         <span className="w-5 h-5 rounded-full bg-green-400 flex items-center justify-center text-white text-xs font-bold leading-none shrink-0">+</span>
         <span className="whitespace-nowrap">شارژ کردن کیف پول</span>
       </button>
@@ -169,12 +194,20 @@ function BuyerMenu({ name, phone, onLogout }: {
   )
 }
 
-export default function UserProfileMenu({ name, phone, role, userId, balance }: Props) {
+export default function UserProfileMenu({ name, phone, role, userId, balance: balanceProp }: Props) {
   const router = useRouter()
   const [open, setOpen]             = useState(false)
   const [showLogout, setShowLogout] = useState(false)
+  const [balance, setBalance]       = useState<string | undefined>(balanceProp)
   const [isPending, startTransition] = useTransition()
   const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const client = new ApiClient(process.env.NEXT_PUBLIC_API_URL!, getClientToken())
+    WalletAPI(client).getWallet()
+      .then(res => setBalance(Number(res?.balance ?? 0).toLocaleString('fa-IR')))
+      .catch(() => {})
+  }, [])
 
   useEffect(() => {
     const h = (e: MouseEvent) => {

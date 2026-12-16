@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { getSellerPayments, SellerPayment } from '@/util/service/api/DashboardApis/seller_payments_api'
+import { getSellerPayment, SellerPayment } from '@/util/service/api/DashboardApis/seller_payments_api'
 
 const statusLabels: Record<string, string> = {
   pending: 'در انتظار',
@@ -11,7 +11,7 @@ const statusLabels: Record<string, string> = {
   refunded: 'مسترد شده',
 }
 
-function formatAmount(amount: string) {
+function formatAmount(amount: string | number) {
   return Number(amount).toLocaleString('fa-IR') + ' تومان'
 }
 
@@ -27,10 +27,10 @@ export default function ReceiptPage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    getSellerPayments({ limit: 100 }).then(res => {
-      const found = res.payments?.find(p => String(p.id) === String(id))
-      setPayment(found ?? null)
-    }).finally(() => setLoading(false))
+    getSellerPayment(Number(id))
+      .then(res => setPayment(res ?? null))
+      .catch(() => setPayment(null))
+      .finally(() => setLoading(false))
   }, [id])
 
   if (loading) return <div className="p-8 text-center text-gray-400">در حال بارگذاری...</div>

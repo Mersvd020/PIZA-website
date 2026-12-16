@@ -1,19 +1,20 @@
 'use client'
-import { useState, useRef, useEffect, Dispatch, SetStateAction, useActionState } from "react";
-import { redirect, useRouter } from "next/navigation";
-import { Api } from "@/util/service/api";
+import { useState, useRef, useEffect, Dispatch, SetStateAction, useActionState, useTransition } from "react";
+import { redirect } from "next/navigation";
 
-import {removeAction} from "@/util/service/addAndEditHouseAction/action";
+import {removeAction, statusAction} from "@/util/service/addAndEditHouseAction/action";
 
 interface propss {
   id:number
+  status?: string
   open:boolean;
   setOpen:Dispatch<SetStateAction<boolean>>
 }
 
-export default function DropdownMenu({id,open,setOpen}:propss) {
+export default function DropdownMenu({id,status,open,setOpen}:propss) {
  
-  const [state,formAction,pending] = useActionState(removeAction,null);
+  const [state,formAction] = useActionState(removeAction,null);
+  const [isPending, startTransition] = useTransition();
 
   useEffect(()=>{
     console.log(state);
@@ -21,6 +22,18 @@ export default function DropdownMenu({id,open,setOpen}:propss) {
         setTimeout(()=>window.location.reload(),2000);
     }
   },[state])
+
+  const nextStatus = status === "active" ? "inactive" : "active";
+
+  const handleToggleStatus = () => {
+    const fd = new FormData();
+    fd.append("id", String(id));
+    fd.append("status", nextStatus);
+    startTransition(async () => {
+      const res = await statusAction(null, fd);
+      if (res?.success) window.location.reload();
+    });
+  };
 
   return(
     <form action={formAction}
@@ -30,10 +43,11 @@ export default function DropdownMenu({id,open,setOpen}:propss) {
       <input name="id" type="hidden" value={id}/>
       <button
         type="button"
-        onClick={() => setOpen(false)}
+        onClick={handleToggleStatus}
+        disabled={isPending}
         className="flex items-center justify-between w-full px-4 py-2.5 text-sm text-green-700 hover:bg-zinc-50 border-b border-zinc-100"
       >
-        <span>فعال کردن</span>
+        <span>{nextStatus === "active" ? "فعال کردن" : "غیرفعال کردن"}</span>
         <span className="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center text-xs">✓</span>
       </button>
 

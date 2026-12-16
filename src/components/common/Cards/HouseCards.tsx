@@ -13,6 +13,7 @@ import placeholder from '@/assets/Images/components/HouseCard/placeholder.png'
 import ImG from "@/assets/Images/detailPage/Home-ico.png"
 
 import { toPersianFormat } from '@/util/helper/persianFormat'
+import { firstImage } from '@/util/helper/imageUrl'
 
 type Props = {
   house: HousesApiType
@@ -20,18 +21,17 @@ type Props = {
 
 const HouseCards: FC<Props> = ({ house }) => {
   
-  // console.log(house);
+  const photo = firstImage(house.photos);
+  const roomCount = house.rooms ?? house.room ?? 0;
 
   return (
     <Link href={`/detailPage/${house.id}`}>
 
       <div className="rounded-3xl border border-zinc-300  hover:shadow-lg transition overflow-hidden cursor-pointer p-3 ">
 
-        <Image
-          src={ImG}
-          alt="wad"
-          width={400}
-          height={250}
+        <img
+          src={photo || ImG.src}
+          alt={house.title ?? "house"}
           className="w-full h-52 object-cover rounded-2xl"
         />
 
@@ -68,7 +68,7 @@ const HouseCards: FC<Props> = ({ house }) => {
               />
 
               <span>
-                {house.room} خواب
+                {roomCount} خواب
               </span>
 
             </div>

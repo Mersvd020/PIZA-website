@@ -27,16 +27,23 @@ export async function createPayment(
   const amount = Number(rawAmount);
   
 
-  const payload = { amount, description, callbackUrl, bookingId };
+  // callbackUrl is optional. When omitted the backend uses `${BASE_URL}/api/payments/callback`.
+  const payload = {
+    amount,
+    description,
+    ...(callbackUrl ? { callbackUrl } : {}),
+    bookingId,
+  };
 
   try {
     const token = await getToken();
-    const res = await fetch(`http://188.121.111.8:3003/api/payments`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/payments`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${token}`,
       },
+      credentials: "include",
       body: JSON.stringify(payload),
     });
 

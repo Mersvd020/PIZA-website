@@ -1,6 +1,6 @@
 'use client'
 import HouseCard from "@/components/common/Cards/houseCard/houseCard";
-import type { houseCardProps } from "@/types/houseCardType/houseCard-Type";
+import type { houseCardProps } from "@/types/HouseCardType/houseCard-Type";
 import { useEffect,useState } from "react";
 
 import PaginationPage from "@/components/common/paginationPage/paginationPage";
@@ -80,6 +80,7 @@ export default function ResHouse_List ({totalcount,page,houseData,loc,houses,tot
               categories={prop.categories}
               bathrooms={prop.bathrooms}
               parking={prop.parking}
+              rooms={prop.rooms}
               room={prop.room}
               yard_type={prop.yard_type}
               num_comments={prop.num_comments}

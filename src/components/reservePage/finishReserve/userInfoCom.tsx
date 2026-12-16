@@ -41,6 +41,7 @@ export default function userInfoCom ({price,discountPrice,houseId,sharedEmail,sh
 
     return (
         <form action={formAction} className="flex flex-col w-full gap-5">
+        <input type="hidden" name="discountCode" value={discountCode} />
 
        
         <div className=" rounded-2xl shadow-sm border border-stone-100 overflow-hidden">

@@ -1,6 +1,6 @@
 import { getToken } from "@/util/service/api/token";
 import { ApiClient } from "@/util/service/api/apiClient";
-import { UserPaymentsAPI, UserPayment, UserPaymentsResponse } from "@/util/service/api/DashboardApis/user_payments_api";
+import { UserPaymentsAPI, UserPayment } from "@/util/service/api/DashboardApis/user_payments_api";
 import { handleAsyncAction } from "@/util/service/api/handleAsync";
 import ReceiptClient from "./RecieptClient";
 
@@ -20,12 +20,10 @@ export default async function Page({ params }: Props) {
   }
   const client = new ApiClient(process.env.NEXT_PUBLIC_API_URL!, token);
   const api = UserPaymentsAPI(client);
-  const result = await handleAsyncAction(api.getPayments({ limit: 100 }));
+  const result = await handleAsyncAction(api.getPayment(Number(params.id)));
 
   const payment: UserPayment | null = result.success
-    ? (result.data as UserPaymentsResponse).payments?.find(
-        (p) => String(p.id) === String(params.id)
-      ) ?? null
+    ? (result.data as UserPayment) ?? null
     : null;
 
   return <ReceiptClient payment={payment} />;

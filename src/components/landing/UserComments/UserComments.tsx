@@ -52,7 +52,7 @@ const UserComments = ({comment}:props) => {
         {comment.length > 0 ? comment.map((item, i) => (
           <SwiperSlide key={i}>
             <div className="bg-[#4E6AF3] text-white rounded-3xl p-8 min-h-[320px] h-auto flex flex-col justify-between">
-              <p className="leading-relaxed">{item.text}</p><br/>
+              <p className="leading-relaxed">{item.title ?? item.caption}</p><br/>
               <p className="leading-relaxed text-[14px]">{item.caption}</p>
 
               <div className="flex  justify-baseline gap-5 items-center mt-6" dir=''>

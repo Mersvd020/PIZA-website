@@ -15,5 +15,7 @@ export interface ReserveBody {
     reservedDates:string[],
     traveler_details:TravelerType[],
     sharedEmail:string,
-    sharedMobile:string
+    sharedMobile:string,
+    personCount?: number,
+    discountCode?: string
 }

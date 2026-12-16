@@ -10,7 +10,7 @@ import {
   UserPaymentsResponse,
 } from "@/util/service/api/DashboardApis/user_payments_api";
 
-function formatAmount(amount: string) {
+function formatAmount(amount: string | number) {
   return Number(amount).toLocaleString("fa-IR") + " تومان";
 }
 

@@ -1,5 +1,5 @@
 'use client'
-import type { houseCardReserveProps } from "@/types/houseCardType/houseCard-Type"
+import type { houseCardReserveProps } from "@/types/HouseCardType/houseCard-Type"
 import Link from "next/link"
 import Image from "next/image"
 import bed from '@/assets/Images/common/HouseCard/bed.png'
@@ -15,6 +15,7 @@ import { useRouter,useSearchParams } from "next/navigation";
 import {useState} from "react";
 
 import { isoToPersianDate } from "@/util/helper/persianFormat"
+import { firstImage } from "@/util/helper/imageUrl"
 
 export default function HouseCard ({
 id,
@@ -31,6 +32,7 @@ location,
 categories,
 bathrooms,
 parking,
+rooms,
 room,
 yard_type,
 num_comments,
@@ -47,6 +49,8 @@ checkOutDate
 }:houseCardReserveProps) {
 
     
+  const roomCount = rooms ?? room ?? 0;
+  const photo = firstImage(photos);
   const Price = Number(price);
   const DisCountPrice = Number(discounted_price);
 
@@ -61,11 +65,9 @@ checkOutDate
         px-2   relative
       ">
         
-        <Image 
-          src="/image/Home-pic.png"
-          alt="ww"
-          width={280}
-          height={150}
+        <img
+          src={photo || "/image/Home-pic.png"}
+          alt={title}
           className="object-cover w-full h-[300px]  rounded-[16px] mt-2"
         />
 
@@ -80,9 +82,9 @@ checkOutDate
           </div>
 
           <div className="flex flex-row items-center whitespace-nowrap justify-between max-md:text-[15px] text-sm border-zinc-300 border-t pt-1">
-            {room > 0&&
+            {roomCount > 0&&
             <div className='flex flex-row items-center border-l px-1 border-zinc-300' dir='ltr'>
-              {toPersianFormat(room)} خواب <Image src={bed} alt='bed' height={20} width={20}/>
+              {toPersianFormat(roomCount)} خواب <Image src={bed} alt='bed' height={20} width={20}/>
             </div>}
             {bathrooms >0 &&
             <div  className='flex flex-row items-center  border-l px-1 border-zinc-300' dir='ltr'>

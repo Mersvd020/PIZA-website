@@ -59,7 +59,7 @@ export default  function houseTable({totalHouses,houseSeller}:Props) {
               price={item.price}
                hotelName={item.title}
                 date={item.last_updated}
-                 status={"تایید شده فیک"}/>
+                 status={item.status ?? (item.isActive === false ? "inactive" : "active")}/>
           ))}
 
         </tbody>

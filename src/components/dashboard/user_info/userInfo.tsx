@@ -22,7 +22,7 @@ export default function userInfo ({title,caption,inputValue}:props) {
   const [email,setEmail] = useState({
      email:inputValue?.email,
      phone:inputValue?.phone,
-     address:""
+     address:inputValue?.address ?? ""
   })
 
   // console.log(email)

@@ -114,7 +114,7 @@ const toggleReplies = (commentId: number) => {
                         </button>
                     </div> 
 
-                    {showReplies[comment.id] && comment.parent_comment_id && 
+                    {showReplies[comment.id] && comment.parent_comment_id && comment.parent_comment && 
                         
                       <div key={comment.parent_comment_id} className="flex flex-col w-full mr-7 mt-2">     
                        

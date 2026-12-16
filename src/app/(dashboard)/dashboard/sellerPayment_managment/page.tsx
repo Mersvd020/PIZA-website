@@ -4,11 +4,11 @@ import { useState, useEffect, useCallback } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { DataTable, Column } from '@/components/dashboard/DashboardComps/ReUsableTable/ui/DataTable'
-import { getSellerPayments, SellerPayment, PaymentStatus, SortField, SortOrder } from '@/util/service/api/DashboardApis/seller_payments_api'
+import { getSellerPayments, getSellerSummary, SellerPayment, SellerFinancialSummary, PaymentStatus, SortField, SortOrder } from '@/util/service/api/DashboardApis/seller_payments_api'
 
 const LIMIT = 10
 
-function formatAmount(amount: string) {
+function formatAmount(amount: string | number) {
   return Number(amount).toLocaleString('fa-IR') + ' تومان'
 }
 
@@ -53,14 +53,14 @@ function StatsCard({ label, value }: { label: string; value: string }) {
   )
 }
 
-const statsCards = [
-  { label: 'درآمد جاری',         value: '۱۱۵،۰۰۰،۰۰۰' },
-  { label: 'درآمد ماه قبل',      value: '۱۱۵،۰۰۰،۰۰۰' },
-  { label: 'درآمد کل',           value: '۱۱۵،۰۰۰،۰۰۰' },
-  { label: 'موجودی قابل پرداخت', value: '۱۱۵،۰۰۰،۰۰۰' },
-]
+function formatStat(value: number | string | undefined) {
+  if (value === undefined || value === null) return '—'
+  return Number(value).toLocaleString('fa-IR')
+}
+
 export default function FinancialManagementPage() {
   const router = useRouter()
+  const [summary, setSummary]       = useState<SellerFinancialSummary | null>(null)
   const [data, setData]             = useState<SellerPayment[]>([])
   const [loading, setLoading]       = useState(true)
   const [page, setPage]             = useState(1)             
@@ -89,6 +89,17 @@ export default function FinancialManagementPage() {
     }
   }, [page, sort, order, statusFilter])
   useEffect(() => { fetchData() }, [fetchData])
+
+  useEffect(() => {
+    getSellerSummary().then(setSummary).catch(() => setSummary(null))
+  }, [])
+
+  const statsCards = [
+    { label: 'درآمد جاری',         value: formatStat(summary?.currentIncome) },
+    { label: 'درآمد ماه قبل',      value: formatStat(summary?.lastMonthIncome) },
+    { label: 'درآمد کل',           value: formatStat(summary?.totalIncome) },
+    { label: 'موجودی قابل پرداخت', value: formatStat(summary?.payableBalance) },
+  ]
 
   const columns: Column<SellerPayment>[] = [
     {

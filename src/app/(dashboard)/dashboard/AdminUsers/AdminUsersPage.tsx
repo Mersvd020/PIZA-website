@@ -4,6 +4,7 @@ import { useState, useCallback, useTransition, useRef, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { ApiClient } from "@/util/service/api/apiClient";
 import { handleAsyncAction } from "@/util/service/api/handleAsync";
+import { imageUrl } from "@/util/helper/imageUrl";
 import { ActionMenu } from "@/components/dashboard/DashboardComps/ReUsableTable/ui/ActionMenu";
 import {
   AdminUsersAPI,
@@ -63,7 +64,7 @@ function VerifiedBadge({ verified }: { verified: boolean }) {
 
 function Avatar({ user }: { user: AdminUser }) {
   if (user.profilePicture) {
-    return <img src={user.profilePicture} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />;
+    return <img src={imageUrl(user.profilePicture)} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />;
   }
   const initials = `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`;
   const colors = ["bg-green-100 text-green-700", "bg-blue-100 text-blue-700", "bg-purple-100 text-purple-700", "bg-orange-100 text-orange-700"];

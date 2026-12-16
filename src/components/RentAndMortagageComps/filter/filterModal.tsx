@@ -38,13 +38,13 @@ export default function rentAndMortgageFilter() {
     ]
 
     const dealType:dropDownItems[] = [
-        {id:1,name:"اجاره",query:"rent"},
+        {id:1,name:"اجاره",query:"rental"},
         {id:2,name:"رهن",query:"mortgage"},
         {id:3,name:"خرید",query:"direct_purchase"},
     ]
 
     const contractType:dropDownItems[] = [
-        {id:1,name:"اجاره",query:"rent"},
+        {id:1,name:"اجاره",query:"rental"},
         {id:2,name:"رهن",query:"mortgage"},
         {id:3,name:"خرید",query:"direct_purchase"}
     ]

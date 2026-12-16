@@ -10,6 +10,7 @@ import { uploadAvatarAction} from "@/util/service/profileAction/action";
 import {Api} from "@/util/service/api"
 import { handleAsyncAction } from "@/util/service/api/handleAsync";
 import {getUserInfo} from "@/util/service/api/token"
+import { imageUrl } from "@/util/helper/imageUrl"
 
 export default async function profileAvatar ({title,caption}:stepProps) {
 
@@ -30,7 +31,7 @@ export default async function profileAvatar ({title,caption}:stepProps) {
         
         <div className="mx-auto">
          <AvatarUpload
-          initialAvatar={userInfo?.data?.user.profilePicture}
+          initialAvatar={imageUrl(userInfo?.data?.profilePicture)}
           uploadAction={uploadAvatarAction}
         />
         </div>

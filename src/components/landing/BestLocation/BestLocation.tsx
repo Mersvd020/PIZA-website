@@ -17,7 +17,7 @@ const BestLocation =async() => {
 
     const api = await Api();
     const locations = await handleAsyncAction(api.landing.locations());
-    const locationss = locations?.data.data || [];
+    const locationss = locations.data?.data || [];
 
     const mockLocation:{id:number,redirect:string,title:string,image:StaticImageData,count:number}[] = [
     {
@@ -71,9 +71,9 @@ const BestLocation =async() => {
 
      const mergedData:{id:number,redirect:string,name:string,image:StaticImageData,count:number}[] = locationss.map((hs:any) => ({
         id:hs.id,
-        name:hs.areaName,
+                 name:hs.name,
         count:categoryImageData[hs.id]?.count,
-        redirect:categoryImageData[hs.id]?.redirect + hs.areaName,
+        redirect:categoryImageData[hs.id]?.redirect + hs.name,
         image:categoryImageData[hs.id]?.image ?? mockLocation[0].image,
       }))
 

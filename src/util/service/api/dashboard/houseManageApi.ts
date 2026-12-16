@@ -31,8 +31,13 @@ export const HouseManageApi = (client:ApiClient) => ({
      
    AddHouse:(data:AccumulatedData)=> client.post(`/api/houses`,data),
    EditHouse:(id:number,data:AccumulatedData)=> client.put(`/api/houses/${id}`,data),
-   uploadPhotoHouse:(id:number,data:File[] | undefined)=>client.post(`/api/houses/upload/photos/${id}`,data),
+   uploadPhotoHouse:(id:number,data:File[] | undefined)=>{
+     const form = new FormData();
+     (data ?? []).forEach((file) => form.append("photos", file));
+     return client.postForm(`/api/houses/upload/photos/${id}`, form);
+   },
    removeHouse:(id:number)=> client.delete(`/api/houses/${id}`),
+   updateHouseStatus:(id:number, status:"active" | "inactive")=> client.patch(`/api/houses/${id}/status`, { status }),
 
 
 })

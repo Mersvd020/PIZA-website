@@ -8,13 +8,12 @@ import { handleAsyncAction } from "../api/handleAsync";
 
 export default async function logout_handler(prevState:action_result):Promise<action_result>{
 
-  // const api = await Api();
+  const api = await Api();
+  // Best effort: tell the backend to clear the refresh token. Local cookies are removed regardless.
+  await handleAsyncAction(api.auth.logout());
 
-  const response =  await removeToken();
+  const response = await removeToken();
 
- //  await handleAsyncAction(api.auth.logout());
-
-  
   return {
      success:true,
      status:200,

@@ -22,6 +22,7 @@ export interface SellerComment {
   parent_comment_id: number | null;
   user: CommentUser;
   house: CommentHouse;
+  status?: string;
 }
 
 export interface SellerCommentsResponse {

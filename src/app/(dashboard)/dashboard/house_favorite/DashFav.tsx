@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { getFavorites, deleteFavorite } from '@/util/service/api/DashboardApis/favorites_api';
 import FavFilter, { FilterState } from '@/components/dashboard/DashboardComps/DashFav/FavFilter';
+import { imageUrl } from '@/util/helper/imageUrl';
 
 interface FavoriteItem {
   id: number;
@@ -10,8 +11,8 @@ interface FavoriteItem {
   house: {
     title: string;
     address: string;
-    price: string;
-    photos?: string;
+    price: number | string;
+    photos?: string[] | string | null;
   };
 }
 
@@ -185,7 +186,7 @@ export default function DashFav({ user_id }: { user_id: string }) {
                   <td className="py-3 px-4 flex items-center gap-3">
                   {item.house?.photos ? (
                     <img
-                      src={item.house.photos}
+                      src={imageUrl(Array.isArray(item.house.photos) ? item.house.photos[0] : item.house.photos)}
                       alt={item.house.title}
                       className="w-10 h-10 rounded-xl object-cover flex-shrink-0"
                     />

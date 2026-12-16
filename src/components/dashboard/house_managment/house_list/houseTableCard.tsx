@@ -16,8 +16,14 @@ interface HouseTableCardProps {
 
 
 
+const statusLabels: Record<string, { label: string; badge: string; dot: string }> = {
+  active: { label: 'فعال', badge: 'bg-green-100 text-green-700', dot: 'bg-green-500' },
+  inactive: { label: 'غیرفعال', badge: 'bg-red-100 text-red-600', dot: 'bg-red-400' },
+}
+
 export default function HouseTableCard({ id, hotelName, date, price, status }: HouseTableCardProps) {
   const [open, setOpen] = useState<boolean>(false);
+  const statusInfo = statusLabels[status] ?? { label: status, badge: 'bg-green-100 text-green-700', dot: 'bg-green-500' };
   
   // console.log(id);
   return (
@@ -40,9 +46,9 @@ export default function HouseTableCard({ id, hotelName, date, price, status }: H
         </td>
 
         <td className="p-4">
-          <span className="inline-flex items-center gap-1 bg-green-100 text-green-700 px-3 py-1 rounded-full text-[10px] font-bold">
-            <span className="w-2 h-2 rounded-full bg-green-500" />
-            {status}
+          <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-bold ${statusInfo.badge}`}>
+            <span className={`w-2 h-2 rounded-full ${statusInfo.dot}`} />
+            {statusInfo.label}
           </span>
         </td>
 
@@ -56,7 +62,7 @@ export default function HouseTableCard({ id, hotelName, date, price, status }: H
             >
               ···
             </button>
-            {open  && <DropdownMenu id={id} open={open} setOpen={setOpen} />}
+            {open  && <DropdownMenu id={id} status={status} open={open} setOpen={setOpen} />}
           </div>
         </td>
       </tr>
@@ -80,7 +86,7 @@ export default function HouseTableCard({ id, hotelName, date, price, status }: H
                 >
                   ···
                 </button>
-                {open && <DropdownMenu id={id} open={open} setOpen={setOpen}/>}
+                {open && <DropdownMenu id={id} status={status} open={open} setOpen={setOpen}/>}
               </div>
             </div>
 
@@ -101,9 +107,9 @@ export default function HouseTableCard({ id, hotelName, date, price, status }: H
 
               <div>
                 <p className="text-[10px] text-zinc-400 mb-0.5">وضعیت</p>
-                <span className="inline-flex items-center gap-1 bg-green-100 text-green-700 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
-                  {status}
+                <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${statusInfo.badge}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${statusInfo.dot}`} />
+                  {statusInfo.label}
                 </span>
               </div>
             </div>

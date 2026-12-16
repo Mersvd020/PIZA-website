@@ -21,7 +21,7 @@ export async function uploadAvatarAction(_: unknown, formData: FormData): Promis
     const body = new FormData();
     body.append("picture", file);
 
-    const res = await fetch(`http://188.121.111.8:3003/api/users/upload/picture`, {
+    const res = await fetch(`${url}/api/users/upload/picture`, {
       method: "PUT",
       body,
       headers: {
@@ -34,7 +34,12 @@ export async function uploadAvatarAction(_: unknown, formData: FormData): Promis
     }
 
     const data = await res.json();
-    return data;
+    const avatarUrl = data?.avatarUrl
+      ? data.avatarUrl.startsWith("http")
+        ? data.avatarUrl
+        : `${url}${data.avatarUrl.startsWith("/") ? "" : "/"}${data.avatarUrl}`
+      : undefined;
+    return { ...data, avatarUrl: avatarUrl ?? data?.avatarUrl };
 
 
   } catch (error) {

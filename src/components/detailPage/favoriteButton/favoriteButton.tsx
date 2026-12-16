@@ -7,7 +7,7 @@ import { getToken } from "@/util/service/api/token";
 interface FavoriteButtonProps {
     houseId: number,
     className?: string,
-    favoriteId?: number,
+    favoriteId?: number | null,
     user_id: number,
     token:string
 }

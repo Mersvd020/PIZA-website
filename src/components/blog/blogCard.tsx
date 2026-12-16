@@ -6,7 +6,7 @@ interface BlogCardProps {
     id: number | string,
     title: string,
     caption: string,
-    image: StaticImageData,
+    image: string | StaticImageData,
     date: string,
     category?: string,
     time:string
@@ -22,11 +22,10 @@ export default function BlogCard({ id, title, caption, image, date,category,time
         >
           
             <div className="relative w-full h-[180px] overflow-hidden">
-                <Image
-                    src={image}
+                <img
+                    src={typeof image === "string" ? image : image.src}
                     alt={title}
-                    fill
-                    className="object-cover"
+                    className="absolute inset-0 w-full h-full object-cover"
                 />
 
                  {time && (

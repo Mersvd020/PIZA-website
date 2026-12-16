@@ -4,12 +4,12 @@ import { useRef, useState, useActionState, useEffect } from "react";
 import { Camera, XCircle } from "lucide-react";
 
 interface AvatarUploadProps {
-  initialAvatar: string;
+  initialAvatar?: string | null;
   uploadAction: (prevState: unknown, formData: FormData) => Promise<{ avatarUrl?: string; error?: string }>;
 }
 
 export default function AvatarUpload({ initialAvatar, uploadAction }: AvatarUploadProps) {
-  const [avatar, setAvatar] = useState(initialAvatar);
+  const [avatar, setAvatar] = useState(initialAvatar ?? "");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const uploadFormRef = useRef<HTMLFormElement>(null);
 
@@ -27,7 +27,7 @@ export default function AvatarUpload({ initialAvatar, uploadAction }: AvatarUplo
 }
 
   function handleDelete() {
-    setAvatar(initialAvatar);
+    setAvatar(initialAvatar ?? "");
   }
 
   return (

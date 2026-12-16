@@ -3,7 +3,7 @@ import { useState, useEffect } from "react"
 import Image from "next/image"
 import clock from "@/assets/Images/components/HouseCard/clock.png"
 
-const toPersian = (num: number) =>
+const toPersian = (num: number | string) =>
   num.toString().replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)])
 
 export default function PrettyTimer({ initialSeconds = 900 }) {

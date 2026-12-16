@@ -44,11 +44,12 @@ export class ApiClient {
     if (this.token) {
       headers["Authorization"] = `Bearer ${this.token}`;
     }
-
+   
     const res = await fetch(`${this.baseUrl}${url}`, {
       method,
       headers,
       body: body ? JSON.stringify(body) : undefined,
+      credentials: "include",
       // cache: options?.cache ?? (method === "GET" ? "force-cache" : "no-store"),
       // next: options?.next,
     });
@@ -72,6 +73,7 @@ export class ApiClient {
       method,
       headers,
       body,
+      credentials: "include",
       cache: "no-store",
     });
 
@@ -129,6 +131,10 @@ export class ApiClient {
 
   delete<T>(url: string) {
     return this.request<T>("DELETE", url);
+  }
+
+  patch<T>(url: string, body?: unknown) {
+    return this.request<T>("PATCH", url, body);
   }
 
   // FormData

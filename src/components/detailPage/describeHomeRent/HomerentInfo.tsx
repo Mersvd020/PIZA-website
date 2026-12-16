@@ -13,7 +13,7 @@ interface rentInfoProps{
     phoneNumber:string | number; 
     houseId:number,
     user_id:number,
-    favoriteId?:number,
+    favoriteId?:number | null,
     token:string
 }
 

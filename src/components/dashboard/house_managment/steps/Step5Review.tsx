@@ -1,6 +1,6 @@
 'use client'
 import Input from "@/components/common/inputFeild/input";
-import { useActionState,useEffect } from "react";
+import { useState, useTransition, useEffect } from "react";
 import { submitAction } from "@/util/service/addAndEditHouseAction/action";
 import type { step5Props } from "@/types/dashboard/houseManagmentType/type";
 import ImageSlider from "./compsOfStep/step5Comps/imageSlider";
@@ -26,25 +26,48 @@ import { redirect } from "next/navigation";
 
 export default function Step5Review({ accumulatedData, mode, houseId, onBack }:step5Props) {
 
-  const [state, formAction,pending] = useActionState(submitAction, null)
-  
+  const [state, setState] = useState<any>(null);
+  const [pending, startTransition] = useTransition();
+
   useEffect(()=>{
      console.log(state);
-     if(state?.status){ toast_errorHandling(200,"خانه ثبت شد")
-      setTimeout(()=>redirect("/dashboard"),2000)}
-  },[state])
-  
+     if(state?.success){
+       toast_errorHandling(200,"خانه ثبت شد");
+       setTimeout(()=>redirect("/dashboard"),2000);
+     } else if (state?.status) {
+       toast_errorHandling(Number(state.status));
+     }
+  },[state]);
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData();
+    // Files cannot be JSON-serialized. Send them as real multipart fields.
+    const { photos, ...rest } = accumulatedData ?? {};
+    fd.append("_data", JSON.stringify(rest));
+    fd.append("mode", mode ?? "add");
+    fd.append("houseId", houseId ?? "");
+    (photos ?? []).forEach((file) => {
+      if (file instanceof File) fd.append("photos", file);
+    });
+
+    startTransition(async () => {
+      const res = await submitAction(null, fd);
+      setState(res);
+    });
+  }
+
   return (
     <>
-    <form action={formAction} 
+    <form onSubmit={handleSubmit}
      className="w-full flex flex-wrap max-lg:flex-col  items-center gap-4 mt-5 "
     >
-      <input type="hidden" name="_data"   value={JSON.stringify(accumulatedData)} />
+      <input type="hidden" name="_data"   value={JSON.stringify({ ...accumulatedData, photos: undefined })} />
       <input type="hidden" name="mode"    value={mode} />
       <input type="hidden" name="houseId" value={houseId ?? ''} />
       
       <div className="w-[39%] max-lg:w-full h-[250px] max-lg:order-2  flex flex-col items-center">
-        <ImageSlider images={accumulatedData?.photos || []}/>
+        <ImageSlider images={(accumulatedData?.photos as any) || []}/>
       </div>
       <div className="w-[59%] max-lg:w-full  min-lg:h-[250px] max-lg:order-1 ">
         <div  className=" w-full">
@@ -74,7 +97,7 @@ export default function Step5Review({ accumulatedData, mode, houseId, onBack }:s
             <button onClick={onBack} type="button" className={` py-3 w-full rounded-[16px] border-1 border-gray-300 font-medium text-center`}>
                   مرحله قبل
                 </button>
-             <SubmitBt btColor="green" subLabel="ثبت آگهی"/>
+             <SubmitBt btColor="green" subLabel={pending ? "در حال ارسال..." : "ثبت آگهی"}/>
            </div>
          </div>
       

@@ -13,6 +13,7 @@ import MapIco2 from "@/assets/ico/detailPage/Map2-ico.png"
 import { handleAsyncAction } from "@/util/service/api/handleAsync";
 import { Api } from "@/util/service/api";
 import { getToken, getUserInfo } from "@/util/service/api/token";
+import { imageUrl } from "@/util/helper/imageUrl";
 
 interface SearchProps {
   params: {
@@ -54,17 +55,22 @@ export  default async function DetailPage(props: { params: Promise<{ houseId: st
      case "reservation":descriptionHomeType =<DescriptionHome   houseDetail={theHouseDetail}/>;break
      case "rental":descriptionHomeType = <DescribeHomeRent   houseDetail={theHouseDetail}/>;break
      case "mortgage" : descriptionHomeType = <DescribeHomeRent  houseDetail={theHouseDetail}/>;break
+     case "direct_purchase":
      case "direct purchase" : descriptionHomeType  = <DescribeHomeRent  houseDetail={theHouseDetail}/>;break
      case "sell" : descriptionHomeType  = <DescribeHomeRent  houseDetail={theHouseDetail}/>;break
      default : descriptionHomeType =<DescriptionHome  houseDetail={theHouseDetail}/>
    }
+
+   const galleryImages = Array.isArray(theHouseDetail?.photos) && theHouseDetail.photos.length
+     ? theHouseDetail.photos.map((p: string) => imageUrl(p))
+     : images;
     
    //sameHouse
     // const houseTag = theHouse?.data?.tags;
     const query = {
      limit : 3, 
-     housetransactionType : theHouse?.data?.transactionType,
-     houselocation : theHouse?.data?.location
+     transactionType : theHouse?.data?.transaction_type,
+     location : theHouse?.data?.location
     }
 
     const sameHouse = await handleAsyncAction(api.houseDetail.sameHouse(query));
@@ -97,7 +103,7 @@ export  default async function DetailPage(props: { params: Promise<{ houseId: st
 
              <div className="relative h-[1600px]">
                <div className="sticky top-4">
-                 <Gallery images={images} />
+                 <Gallery images={galleryImages} />
                </div>
             </div>
 

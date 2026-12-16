@@ -3,6 +3,7 @@ import { handleAsyncAction } from "@/util/service/api/handleAsync";
 import BlogCard from "@/components/blog/blogCard";
 import Paginate from "@/components/RentAndMortagageComps/Pagination";
 import blogImage from "@/assets/Images/blog/blog-img.jpg";
+import { imageUrl } from "@/util/helper/imageUrl";
 
 interface Props {
   searchParams: Promise<{ sort?: string; order?: string; page?: string; limit?: string }>;
@@ -28,7 +29,7 @@ export default async function BlogContent({ searchParams }: Props) {
             title={item.title}
             date={item.created_at}
             caption={item.caption}
-            image={blogImage}
+            image={item.coverImage ? imageUrl(item.coverImage) : blogImage}
             time={item.estimated_reading_time}
           />
         ))}

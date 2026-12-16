@@ -19,13 +19,18 @@ export interface Booking {
   status: BookingStatus;
   sharedEmail: string;
   sharedMobile: string;
+  totalPrice?: number | string;
   createdAt: string;
   updatedAt: string;
   created_at: string;
   updated_at: string;
   house: {
+    id?: number;
     title: string;
-    price: string;
+    address?: string;
+    price: number | string;
+    photos?: string[] | null;
+    sellerId?: number;
   };
 }
 

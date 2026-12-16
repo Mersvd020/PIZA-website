@@ -4,6 +4,6 @@ import { availableMemory } from "process";
 
 export const contactApi = (client:ApiClient)=> ({
    
-   contactUs:(data:{title:string,message:string})=>client.post(`/api/contact-us`,data)
+   contactUs:(data:{title:string,message:string,email?:string,fullname?:string})=>client.post(`/api/contact-us`,data)
   
 })

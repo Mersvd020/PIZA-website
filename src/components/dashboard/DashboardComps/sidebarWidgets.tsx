@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { ApiClient } from '@/util/service/api/apiClient'
 import { UserPaymentsAPI, UserPayment } from '@/util/service/api/DashboardApis/user_payments_api'
 import { SellerCommentsAPI } from '@/util/service/api/DashboardApis/seller_comments_api'
+import { WalletAPI } from '@/util/service/api/DashboardApis/wallet_api'
 import { handleAsyncAction } from '@/util/service/api/handleAsync'
 
 function getClientToken(): string | undefined {
@@ -22,7 +23,7 @@ function getUserIdFromToken(): number | null {
   } catch { return null }
 }
 
-function formatAmount(amount: string) {
+function formatAmount(amount: string | number) {
   return Number(amount).toLocaleString('fa-IR') + ' تومان'
 }
 
@@ -100,38 +101,137 @@ function TransactionsPanel({ onClose }: { onClose: () => void }) {
     </div>
   )
 }
-function WalletPopup({ onClose }: { onClose: () => void }) {
+function WalletPopup({ onClose, onChanged }: { onClose: () => void; onChanged: () => void }) {
   const [showTransactions, setShowTransactions] = useState(false)
+  const [view, setView] = useState<'menu' | 'topup' | 'withdraw'>('menu')
+  const [amount, setAmount] = useState('')
+  const [iban, setIban] = useState('')
+  const [pending, setPending] = useState(false)
+  const [message, setMessage] = useState('')
+
+  const client = () => new ApiClient(process.env.NEXT_PUBLIC_API_URL!, getClientToken())
+
+  const handleTopUp = async () => {
+    const value = Number(amount)
+    if (!Number.isInteger(value) || value <= 0) {
+      setMessage('مبلغ معتبر وارد کنید')
+      return
+    }
+    setPending(true)
+    setMessage('')
+    try {
+      const res = await WalletAPI(client()).topUp(value)
+      if (res?.paymentUrl) {
+        window.location.href = res.paymentUrl
+        return
+      }
+      setMessage('خطا در ایجاد پرداخت')
+    } catch (e: any) {
+      setMessage(e?.message || 'خطا در شارژ کیف پول')
+    } finally {
+      setPending(false)
+    }
+  }
+
+  const handleWithdraw = async () => {
+    const value = Number(amount)
+    if (!Number.isInteger(value) || value <= 0) {
+      setMessage('مبلغ معتبر وارد کنید')
+      return
+    }
+    if (!iban.trim()) {
+      setMessage('شماره شبا را وارد کنید')
+      return
+    }
+    setPending(true)
+    setMessage('')
+    try {
+      await WalletAPI(client()).withdraw({ amount: value, iban: iban.trim() })
+      setMessage('درخواست برداشت ثبت شد')
+      setAmount('')
+      setIban('')
+      onChanged()
+    } catch (e: any) {
+      setMessage(e?.message || 'خطا در برداشت وجه')
+    } finally {
+      setPending(false)
+    }
+  }
 
   return (
     <div dir="rtl">
       <div className="relative">
         <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden w-52">
-          <button
-            onClick={() => {}}
-            className="flex items-center justify-between w-full px-5 py-3.5 text-sm text-gray-800 font-medium hover:bg-gray-50 transition-colors border-b border-gray-100"
-          >
-            <span className="w-5 h-5 rounded-full bg-gray-800 flex items-center justify-center text-white text-xs font-bold leading-none">+</span>
-            <span>شارژ کردن کیف پول</span>
-          </button>
+          {view === 'menu' && (
+            <>
+              <button
+                onClick={() => { setView('topup'); setMessage('') }}
+                className="flex items-center justify-between w-full px-5 py-3.5 text-sm text-gray-800 font-medium hover:bg-gray-50 transition-colors border-b border-gray-100"
+              >
+                <span className="w-5 h-5 rounded-full bg-gray-800 flex items-center justify-center text-white text-xs font-bold leading-none">+</span>
+                <span>شارژ کردن کیف پول</span>
+              </button>
 
-          <button
-            onClick={() => setShowTransactions(v => !v)}
-            className={`flex items-center justify-between w-full px-5 py-3.5 text-sm font-medium hover:bg-gray-50 transition-colors border-b border-gray-100 ${
-              showTransactions ? 'text-green-600 bg-green-50' : 'text-gray-800'
-            }`}
-          >
-            <span className="text-gray-400 text-base">→</span>
-            <span>لیست تراکنش ها</span>
-          </button>
+              <button
+                onClick={() => setShowTransactions(v => !v)}
+                className={`flex items-center justify-between w-full px-5 py-3.5 text-sm font-medium hover:bg-gray-50 transition-colors border-b border-gray-100 ${
+                  showTransactions ? 'text-green-600 bg-green-50' : 'text-gray-800'
+                }`}
+              >
+                <span className="text-gray-400 text-base">→</span>
+                <span>لیست تراکنش ها</span>
+              </button>
 
-          <button
-            onClick={() => {}}
-            className="flex items-center justify-between w-full px-5 py-3.5 text-sm text-gray-800 font-medium hover:bg-gray-50 transition-colors"
-          >
-            <span className="text-gray-400 text-base">→</span>
-            <span>برداشت وجه</span>
-          </button>
+              <button
+                onClick={() => { setView('withdraw'); setMessage('') }}
+                className="flex items-center justify-between w-full px-5 py-3.5 text-sm text-gray-800 font-medium hover:bg-gray-50 transition-colors"
+              >
+                <span className="text-gray-400 text-base">→</span>
+                <span>برداشت وجه</span>
+              </button>
+            </>
+          )}
+
+          {view !== 'menu' && (
+            <div className="p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-bold text-gray-800">
+                  {view === 'topup' ? 'شارژ کیف پول' : 'برداشت وجه'}
+                </span>
+                <button
+                  onClick={() => { setView('menu'); setMessage('') }}
+                  className="text-xs text-gray-400 hover:text-gray-600"
+                >
+                  بازگشت
+                </button>
+              </div>
+              <input
+                type="number"
+                min={1}
+                value={amount}
+                onChange={e => setAmount(e.target.value)}
+                placeholder="مبلغ (تومان)"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-700 outline-none"
+              />
+              {view === 'withdraw' && (
+                <input
+                  type="text"
+                  value={iban}
+                  onChange={e => setIban(e.target.value)}
+                  placeholder="شماره شبا (IR...)"
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-700 outline-none"
+                />
+              )}
+              {message && <p className="text-[11px] text-gray-500">{message}</p>}
+              <button
+                onClick={view === 'topup' ? handleTopUp : handleWithdraw}
+                disabled={pending}
+                className="w-full bg-gray-800 text-white rounded-lg py-2 text-xs font-medium hover:bg-gray-700 disabled:opacity-60"
+              >
+                {pending ? '...' : view === 'topup' ? 'پرداخت' : 'ثبت درخواست'}
+              </button>
+            </div>
+          )}
         </div>
         {showTransactions && (
           <TransactionsPanel onClose={() => setShowTransactions(false)} />
@@ -143,7 +243,17 @@ function WalletPopup({ onClose }: { onClose: () => void }) {
 export function BuyerWalletWidget() {
   const [showWallet, setShowWallet] = useState(false)
   const [popupStyle, setPopupStyle] = useState<React.CSSProperties>({})
+  const [balance, setBalance] = useState<number | string | null>(null)
   const ref = useRef<HTMLDivElement>(null)
+
+  const fetchBalance = () => {
+    const client = new ApiClient(process.env.NEXT_PUBLIC_API_URL!, getClientToken())
+    WalletAPI(client).getWallet()
+      .then(res => setBalance(res?.balance ?? 0))
+      .catch(() => setBalance(null))
+  }
+
+  useEffect(() => { fetchBalance() }, [])
 
   useEffect(() => {
     const h = (e: MouseEvent) => {
@@ -181,12 +291,18 @@ export function BuyerWalletWidget() {
           </svg>
           <span className="text-base font-bold text-gray-800">کیف پول</span>
         </div>
-        <span className="text-xs text-gray-400">عدم موجودی</span>
+        <span className="text-xs text-gray-400">
+          {balance === null
+            ? '...'
+            : Number(balance) > 0
+              ? `${Number(balance).toLocaleString('fa-IR')} تومان`
+              : 'عدم موجودی'}
+        </span>
       </button>
 
       {showWallet && (
         <div style={popupStyle} dir="rtl">
-          <WalletPopup onClose={() => setShowWallet(false)} />
+          <WalletPopup onClose={() => setShowWallet(false)} onChanged={fetchBalance} />
         </div>
       )}
     </div>

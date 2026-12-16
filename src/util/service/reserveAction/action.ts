@@ -24,8 +24,9 @@ export async function submit_info(prevState:any,formData:FormData):Promise<any>{
 
 
     //
-     const personCount = Number(formData.get("PersonCount"))
-     const discountCode = formData.get("discountCode") as string
+     const personCountRaw = Number(formData.get("PersonCount"))
+     const personCount = Number.isFinite(personCountRaw) && personCountRaw > 0 ? personCountRaw : undefined
+     const discountCode = ((formData.get("discountCode") as string | null) ?? "").trim()
 
     const houseId = Number(formData.get("houseId")); 
     
@@ -49,7 +50,9 @@ export async function submit_info(prevState:any,formData:FormData):Promise<any>{
          reservedDates:reservedDates,
          traveler_details,
          sharedEmail:sharedEmail,
-         sharedMobile:sharedMobile
+         sharedMobile:sharedMobile,
+         ...(personCount ? { personCount } : {}),
+         ...(discountCode ? { discountCode } : {}),
     }
     
      await setForm(data);
@@ -62,10 +65,15 @@ export async function submit_info(prevState:any,formData:FormData):Promise<any>{
 export  async function Reserve_Handler (prevState:any,formData:FormData):Promise<any>{
    
     const data = await getForm();
+    const discountCode = ((formData.get("discountCode") as string | null) ?? "").trim();
+    const payload: ReserveBody = {
+      ...data,
+      ...(discountCode ? { discountCode } : {}),
+    };
     
-    console.log("data:",data);
+    console.log("data:",payload);
     const api = await Api();
-   const response = await handleAsyncAction(api.houseDetail.ReserveHouseHandler(data));
+   const response = await handleAsyncAction(api.houseDetail.ReserveHouseHandler(payload));
 
    if(response.success){redirect('/dashboard') }
    if(response.status === "pending"){return {success:true,data:{}}}

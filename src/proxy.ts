@@ -1,4 +1,4 @@
-import { match } from "assert";
+// import { match } from "assert";
 import { NextRequest, NextResponse } from "next/server";
 import {getToken} from "@/util/service/api/token"
 
@@ -39,6 +39,6 @@ export async function proxy(req:NextRequest) {
 }
 
 export const config = {
-    runtime: 'nodejs',
+    // runtime: 'nodejs',
     matcher : ["/forgetPassword/","/register/","/reserving/"]
 }

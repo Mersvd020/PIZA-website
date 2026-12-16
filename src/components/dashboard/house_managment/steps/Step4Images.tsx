@@ -6,6 +6,7 @@ import type { BaseStepProps } from "@/types/dashboard/houseManagmentType/type";
 import SubmitBt from "@/components/common/SubmitBt";
 
 import TitleCaption from "./compsOfStep/titleCaptionComp";
+import { imageUrl } from "@/util/helper/imageUrl";
 
 interface Step4ImagesProps extends BaseStepProps {
   images: { file: File | null; preview: string }[]
@@ -100,7 +101,7 @@ export default function Step4Images({accumulatedData,onStepDone,onBack,images,se
             className="relative overflow-hidden rounded-2xl"
           >
             <img
-              src={image.preview}
+              src={image.file ? image.preview : imageUrl(image.preview)}
               alt=""
               className="h-40 w-[200px] object-cover rounded-[16px] border-2 border-gray-300 "
             />

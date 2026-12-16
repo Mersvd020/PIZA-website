@@ -103,6 +103,7 @@ export default function SubmitUser_Form ({houseId,checkInDate,checkOutDate}:Prop
            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
              <InputField name="sharedEmail"  label="" type="text" id="sharedEmail"  placeHolder="ایمیل" />
              <InputField name="sharedMobile" label="" type="text" id="sharedMobile" placeHolder="شماره تماس" />
+             <InputField name="PersonCount" label="" type="text" id="PersonCount" placeHolder="تعداد نفرات" />
            </div>
 
            <SubmitBt subLabel="تایید و ادامه فرایند" />

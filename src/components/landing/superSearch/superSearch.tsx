@@ -33,7 +33,7 @@ const tabs = ["رزرو ملک", "خرید و فروش", "رهن و اجاره"]
 const tabConfig: Record<string, { path: string; transactionType?: string }> = {
   "رزرو ملک": { path: "/houseListReservePage" },
   "خرید و فروش": { path: "/RentAndMortgage", transactionType: "direct_purchase" },
-  "رهن و اجاره": { path: "/RentAndMortgage", transactionType: "rent" },
+  "رهن و اجاره": { path: "/RentAndMortgage", transactionType: "rental" },
 };
 
 const dealTypeOptions = ["اجاره", "رهن"];

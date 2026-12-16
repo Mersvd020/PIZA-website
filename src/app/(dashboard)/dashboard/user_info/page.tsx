@@ -19,9 +19,10 @@ export default async function user_info () {
     ]
     const api = await Api();
      const user = await getUserInfo();
-    const user_Info = await handleAsyncAction(api.profile.userInfo(user?.id));
-     const userEmail = user_Info?.data?.user?.email;
-     const userPhone = user_Info?.data?.user?.phoneNumber;
+         const user_Info = await handleAsyncAction(api.profile.userInfo(user?.id));
+     const userEmail = user_Info?.data?.email;
+     const userPhone = user_Info?.data?.phoneNumber;
+     const userAddress = user_Info?.data?.address ?? "";
 
     return(
         <>
@@ -30,7 +31,7 @@ export default async function user_info () {
               <ProfileAvatar title={text[0].title} caption={text[0].caption} />
             </div>
             <div className="flex flex-row w-full border-b border-[#88888842] py-2">
-              <UserInfo title={text[1].title} caption={text[1].caption} inputValue={{email:userEmail,phone:userPhone,address:""}}/>
+              <UserInfo title={text[1].title} caption={text[1].caption} inputValue={{email:userEmail,phone:userPhone,address:userAddress}}/>
             </div>
             <div className="flex flex-row w-full  py-2 ">
                <Security title={text[2].title} caption={text[2].caption} />

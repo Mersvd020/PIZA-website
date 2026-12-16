@@ -21,7 +21,6 @@ export default function FilterButton({ locations = [] }: FilterButtonProps) {
       </button>
 
       <FilterModal 
-        locations={locations}
         isOpen={isOpen}
         setIsOpen={setIsOpen}
       />

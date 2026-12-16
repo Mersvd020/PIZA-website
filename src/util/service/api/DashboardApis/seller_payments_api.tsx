@@ -10,7 +10,7 @@ export interface SellerPayment {
   id: number
   userId: number
   bookingId: number
-  amount: string
+  amount: number | string
   description: string
   status: PaymentStatus
   paymentUrl: string
@@ -55,6 +55,13 @@ export interface GetSellerPaymentsParams {
   type?: string
 }
 
+export interface SellerFinancialSummary {
+  currentIncome: number | string
+  lastMonthIncome: number | string
+  totalIncome: number | string
+  payableBalance: number | string
+}
+
 export async function getSellerPayments(params: GetSellerPaymentsParams = {}): Promise<SellerPaymentsResponse> {
   const { client } = await Api()
   const query = new URLSearchParams({
@@ -65,4 +72,14 @@ export async function getSellerPayments(params: GetSellerPaymentsParams = {}): P
     ...(params.status && { status: params.status }),
   })
   return client.get<SellerPaymentsResponse>(`/api/payments/seller-houses?${query}`)
+}
+
+export async function getSellerSummary(): Promise<SellerFinancialSummary> {
+  const { client } = await Api()
+  return client.get<SellerFinancialSummary>('/api/payments/seller-summary')
+}
+
+export async function getSellerPayment(id: number): Promise<SellerPayment> {
+  const { client } = await Api()
+  return client.get<SellerPayment>(`/api/payments/${id}`)
 }
